@@ -1,0 +1,32 @@
+# Checks for subagent-band. Run "mise run check" for all of them.
+# No task needs network access or a Claude login.
+
+[tasks.test]
+description = "Run the mod tests. Needs no network and no Claude login."
+run = "claude plugin test ."
+
+[tasks.json]
+description = "Check that each tracked JSON file is valid."
+run = "git ls-files '*.json' | xargs --no-run-if-empty jq --exit-status ."
+
+[tasks.validate]
+description = "Validate the marketplace manifest in strict mode."
+run = "claude plugin validate --strict .claude-plugin/marketplace.json"
+
+[tasks.lint]
+description = "Lint and check the format of the JSON and TypeScript sources with Biome."
+run = "bunx biome ci ."
+
+[tasks.typecheck]
+description = "Typecheck the sources. Local only. Skips when .claude-plugin/types/ is missing."
+run = """
+if [ -d .claude-plugin/types ]; then
+  bunx tsc --project tsconfig.json --noEmit
+else
+  echo "typecheck: skipped, .claude-plugin/types/ is missing. See CONTRIBUTING.md."
+fi
+"""
+
+[tasks.check]
+description = "Run all checks: test, json, validate, lint, typecheck."
+depends = ["test", "json", "validate", "lint", "typecheck"]
