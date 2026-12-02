@@ -1,0 +1,17 @@
+{
+  "name": "subagent-band",
+  "owner": {
+    "name": "DeiAsPie"
+  },
+  "plugins": [
+    {
+      "name": "subagent-band",
+      "source": "./",
+      "description": "Shows the model and effort of each running subagent on its row in the agent list under the status line.",
+      "category": "productivity"
+    }
+  ],
+  "metadata": {
+    "description": "Claude Code marketplace for the subagent-band mod, which shows the model and effort of each running subagent."
+  }
+}
