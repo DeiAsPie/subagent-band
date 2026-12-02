@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test and validate
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+
+      - name: Install the Claude Code CLI from the signed apt stable channel
+        run: |
+          sudo install --directory --mode 0755 /etc/apt/keyrings
+          sudo curl --fail --silent --show-error --location https://downloads.claude.ai/keys/claude-code.asc --output /etc/apt/keyrings/claude-code.asc
+          gpg --show-keys --with-colons /etc/apt/keyrings/claude-code.asc | grep --extended-regexp '^fpr:' | cut --delimiter=: --fields=10 | grep --line-regexp --fixed-strings 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE
+          echo "deb [signed-by=/etc/apt/keyrings/claude-code.asc] https://downloads.claude.ai/claude-code/apt/stable stable main" | sudo tee /etc/apt/sources.list.d/claude-code.list
+          sudo apt-get update
+          sudo apt-get install --yes claude-code
+          claude --version
+
+      - name: Install the development dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: Check that each JSON file is valid
+        run: jq --exit-status . .claude-plugin/marketplace.json .claude-plugin/plugin.json hooks/hooks.json tsconfig.json package.json
+
+      - name: Validate the marketplace file
+        run: claude plugin validate --strict .claude-plugin/marketplace.json
+
+      - name: Lint and check the format
+        run: bunx biome ci .
+
+      - name: Run the tests
+        run: bun run test
