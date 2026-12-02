@@ -1,2 +1,106 @@
 # subagent-band
-Show which model at what effort is being used for subagents in claude code
+
+subagent-band is a Claude Code mod. It shows the model and the effort of each running subagent. The values appear on the subagent's row in the agent list, under the status line. The row shows in the terminal and in the VS Code Focus view only.
+
+For a subagent that runs on Haiku 5.5 with medium effort, the row starts with:
+
+```
+Haiku 5.5 (medium) |
+```
+
+![Agent list showing a subagent row with model and effort, for example Haiku 5.5 (high)](assets/agent-row.png)
+
+The image shows the row of a subagent in the agent list.
+
+## Requirement
+
+- Claude Code 2.1.326 or newer (first version with AgentRow).
+- Tested with Claude Code 2.1.334. Live display was not tested. See the known limits below.
+
+Check your version:
+
+```bash
+claude --version
+```
+
+## Install
+
+In Claude Code, run these two commands:
+
+```
+/plugin marketplace add DeiAsPie/subagent-band
+/plugin install subagent-band@subagent-band
+```
+
+Or run these commands in a shell:
+
+```bash
+claude plugin marketplace add DeiAsPie/subagent-band --scope user
+claude plugin install subagent-band@subagent-band --scope user
+```
+
+The flag `--scope user` sets the scope of the install to your user account.
+
+## Update
+
+```
+/plugin marketplace update subagent-band
+```
+
+Or run this command in a shell:
+
+```bash
+claude plugin marketplace update subagent-band
+```
+
+Restart Claude Code to apply the update.
+
+## Uninstall
+
+Run these commands in a shell:
+
+```bash
+claude plugin uninstall subagent-band@subagent-band --scope user
+claude plugin marketplace remove subagent-band
+```
+
+The flag `--scope user` names the scope of the install that you remove.
+
+## How the values are read
+
+- **Model**: the model that answered the subagent's last request. The model id is shown as a display name. For example, `claude-haiku-5-5` is shown as `Haiku 5.5`. An id with a date suffix is shown as it was sent.
+- **Effort**: the effort that was sent with that last request. If the request sent no effort, the row shows `none sent`.
+- **pending**: the subagent has not sent a request yet.
+- **unknown**: the model id is empty.
+- The mod does not show the values that a subagent was set to use. It shows only the values of the requests that the subagent sent.
+- A finished, failed or killed subagent shows no values. A teammate row shows no values.
+
+## Known limits
+
+- A new row can show `pending` for a few seconds. The values refresh about every 5 seconds.
+- Below 100 columns, the row hides the effort and shows only the model. The limit of 100 columns is an assumption. It was not measured on a screen.
+- A long model id moves the type name of the row to the right. The value is not cut.
+- A row disappears when its subagent ends.
+- The test file lists four surfaces: terminal, desktop, VS Code and mobile. The Claude Code mod docs draw the agent row only in the terminal and the VS Code Focus view. So desktop and mobile show no row. Live display was not tested.
+
+## License
+
+subagent-band is free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only). See [LICENSE](LICENSE).
+
+## Security
+
+Mods run with your permissions. They are not sandboxed. A mod can read and change the files that your user account can change. Read the code before you install a mod.
+
+To report a security problem, see [SECURITY.md](SECURITY.md).
+
+## Contributing
+
+To set up the development tools, run this command in the folder of the repository:
+
+```bash
+bun install --frozen-lockfile --ignore-scripts
+```
+
+Run all checks with `mise run check`. Run the lint with `mise run lint`.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the tests and the checks. See [CHANGELOG.md](CHANGELOG.md) for the changes of each version.
