@@ -19,21 +19,24 @@ const SEPARATOR = " | ";
 // The value field is as wide as the longest value among the rows on screen now (see valueWidth), so one row
 // alone gets a tight pipe and several rows line their type names up. A longer value is not cut: its type name moves right.
 
-// A model id that is exactly claude-<family>-<major>-<minor>. Any other id is shown as sent.
-const MODEL_ID = /^claude-([a-z]+)-(\d+)-(\d+)$/;
+// A model id that is exactly claude-<family>-<major>, with or without -<minor>. Any other id is shown as sent.
+// A number has at most two digits, so an eight-digit date suffix is never read as a minor number.
+const MODEL_ID = /^claude-([a-z]+)-(\d{1,2})(?:-(\d{1,2}))?$/;
 
-// Control characters, escape bytes included: C0 and DEL. A model or effort from the API must not colour or move the row.
+// Control characters, escape bytes included: C0, DEL and C1. A model or effort from the API must not colour or move
+// the row, and the engine refuses a tree that holds one, so the row would lose its label.
 // A code point is one item here, so a surrogate pair is kept whole and only the control code points go.
 function stripControl(text: string): string {
   return [...text]
     .filter((char) => {
       const code = char.charCodeAt(0);
-      return code >= 0x20 && code !== 0x7f;
+      return code >= 0x20 && (code < 0x7f || code > 0x9f);
     })
     .join("");
 }
 
-// 'claude-haiku-5-5' becomes 'Haiku 5.5'. An id with a date suffix, or any other id, is returned unchanged.
+// 'claude-haiku-5-5' becomes 'Haiku 5.5', and 'claude-opus-5' becomes 'Opus 5'. An id with a date suffix, or any
+// other id, is returned unchanged.
 function displayName(model: string): string {
   const match = MODEL_ID.exec(model);
 
@@ -41,8 +44,9 @@ function displayName(model: string): string {
     return model;
   }
 
-  const [, family = "", major = "", minor = ""] = match;
-  return `${family.charAt(0).toUpperCase() + family.slice(1)} ${major}.${minor}`;
+  const [, family = "", major = "", minor] = match;
+  const version = minor === undefined ? major : `${major}.${minor}`;
+  return `${family.charAt(0).toUpperCase() + family.slice(1)} ${version}`;
 }
 
 // The text a row shows in the value field, before padding: the model that answered the last request, as a
