@@ -3,10 +3,12 @@ name: CI
 on:
   push:
   pull_request:
-  # Each Monday, so that a new Claude Code stable release is tested without a push.
+  # Each Monday, and on a manual run, with the latest Claude Code release, so that a break shows
+  # without a push and before the release reaches the stable channel. A push or pull request uses stable.
   # GitHub turns off the schedule of a public repository after 60 days with no activity.
   schedule:
     - cron: "17 4 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -26,12 +28,14 @@ jobs:
         with:
           bun-version: 1.4.5
 
-      - name: Install the Claude Code CLI from the signed apt stable channel
+      - name: Install the Claude Code CLI from a signed apt channel
+        env:
+          CHANNEL: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'latest' || 'stable' }}
         run: |
           sudo install --directory --mode 0755 /etc/apt/keyrings
           sudo curl --fail --silent --show-error --location https://downloads.claude.ai/keys/claude-code.asc --output /etc/apt/keyrings/claude-code.asc
           gpg --show-keys --with-colons /etc/apt/keyrings/claude-code.asc | grep --extended-regexp '^fpr:' | cut --delimiter=: --fields=10 | grep --line-regexp --fixed-strings 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE
-          echo "deb [signed-by=/etc/apt/keyrings/claude-code.asc] https://downloads.claude.ai/claude-code/apt/stable stable main" | sudo tee /etc/apt/sources.list.d/claude-code.list
+          echo "deb [signed-by=/etc/apt/keyrings/claude-code.asc] https://downloads.claude.ai/claude-code/apt/$CHANNEL $CHANNEL main" | sudo tee /etc/apt/sources.list.d/claude-code.list
           sudo apt-get update
           sudo apt-get install --yes claude-code
           claude --version
