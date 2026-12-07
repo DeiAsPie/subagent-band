@@ -1,6 +1,6 @@
 # subagent-band
 
-subagent-band is a Claude Code mod. It shows the model and the effort of each running subagent. The values appear on the subagent's row in the agent list, under the status line. The row shows in the terminal and in the VS Code Focus view only.
+subagent-band is a Claude Code mod. It shows the model and the effort of each running subagent. The values appear on the subagent's row in the agent list, under the status line. The row shows in the terminal and in the VS Code Focus view. Desktop and mobile are not tested.
 
 For a subagent that runs on Haiku 5.5 with medium effort, the row starts with:
 
@@ -81,7 +81,7 @@ The flag `--scope user` names the scope of the install that you remove.
 - Below 100 columns, the row hides the effort and shows only the model. The limit of 100 columns is an assumption. It was not measured on a screen.
 - A long model id moves the type name of the row to the right. The value is not cut.
 - A row disappears when its subagent ends.
-- The test file lists four surfaces: terminal, desktop, VS Code and mobile. The Claude Code mod docs draw the agent row only in the terminal and the VS Code Focus view. So desktop and mobile show no row. Live display was not tested.
+- Desktop and mobile are not tested. The test file lists four surfaces (terminal, desktop, VS Code and mobile), but a test does not use a screen. Live display was not tested.
 
 ## License
 
