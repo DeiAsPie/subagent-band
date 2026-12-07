@@ -246,25 +246,83 @@ test("a killed subagent shows no model or effort", async ($, on) => {
   await ui.unmount();
 });
 
-test("a teammate row shows no model or effort, idle or not", async ($, on) => {
+test("a teammate row shows no model or effort, running or idle", async ($, on) => {
+  let listed: AgentInfo[] = [];
+  on("agent.list", () => ({ value: listed }));
   on("session.start", (_, e) => ({ cwd: e.cwd }));
   await $.session.start(SESSION);
-  const mate = agent({
+
+  for (const status of ["running", "idle"] as const) {
+    const mate = agent({
+      kind: "in_process_teammate",
+      status,
+      lastRequest: { at: 1, model: "claude-haiku-5-5", effort: "low" },
+    });
+    listed = [mate];
+    const ui = await $.ui.mount({
+      plugin: PLUGIN,
+      surface: "terminal",
+      component: "AgentRow",
+      requestId: mate.id,
+      props: rowOf(mate),
+    });
+    expect(await ui.find({ type: "Text", text: VALUES })).toBeUndefined();
+    await ui.unmount();
+  }
+});
+
+test("a running teammate does not widen the value field of a subagent row", async ($, on) => {
+  const sub = agent({
     id: "a1",
-    kind: "in_process_teammate",
-    status: "idle",
-    taskStatus: "running",
+    lastRequest: { at: 1, model: "claude-haiku-5-5", effort: "low" },
   });
+  const mate = agent({
+    id: "a2",
+    kind: "in_process_teammate",
+    lastRequest: { at: 1, model: "claude-sonnet-5-5", effort: "medium" },
+  });
+  on("agent.list", () => ({ value: [sub, mate] }));
+  on("session.start", (_, e) => ({ cwd: e.cwd }));
+  await $.session.start(SESSION);
 
   const ui = await $.ui.mount({
     plugin: PLUGIN,
     surface: "terminal",
     component: "AgentRow",
-    requestId: mate.id,
-    props: rowOf(mate),
+    requestId: sub.id,
+    props: rowOf(sub),
   });
-  expect(await ui.find({ type: "Text", text: VALUES })).toBeUndefined();
+  expect(
+    (await ui.find({ type: "Text", text: /Haiku 5.5/ }))?.text?.trim(),
+  ).toBe("Haiku 5.5 (low) |");
   await ui.unmount();
+});
+
+test("a pending or waiting subagent row shows the model and the effort", async ($, on) => {
+  let listed: AgentInfo[] = [];
+  on("agent.list", () => ({ value: listed }));
+  on("session.start", (_, e) => ({ cwd: e.cwd }));
+  await $.session.start(SESSION);
+
+  for (const status of ["pending", "waiting"] as const) {
+    const a = agent({
+      status,
+      lastRequest: { at: 1, model: "claude-haiku-5-5", effort: "low" },
+    });
+    listed = [a];
+    const ui = await $.ui.mount({
+      plugin: PLUGIN,
+      surface: "terminal",
+      component: "AgentRow",
+      requestId: a.id,
+      props: rowOf(a),
+    });
+    expect(
+      (await ui.find({ type: "Text", text: /Haiku 5.5/ }))?.text?.trim(),
+      status,
+    ).toBe("Haiku 5.5 (low) |");
+    await ui.unmount();
+  }
 });
 
 test("a subagent the engine drops leaves nothing above the prompt, and no No subagent line", async ($, on) => {
