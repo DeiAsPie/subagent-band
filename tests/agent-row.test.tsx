@@ -396,27 +396,51 @@ test("an empty model id reads unknown, and control characters in a model id or e
   await ui2.unmount();
 });
 
-test("a model id that is not claude-family-major-minor is shown as sent, and not cut", async ($, on) => {
-  on("agent.list", () => ({ value: [dated] }));
+test("a model id with no minor number is shown as a display name", async ($, on) => {
+  on("agent.list", () => ({ value: [a] }));
   on("session.start", (_, e) => ({ cwd: e.cwd }));
   await $.session.start(SESSION);
-  const dated = agent({
-    lastRequest: { at: 1, model: "claude-haiku-5-5-20251001", effort: "low" },
+  const a = agent({
+    lastRequest: { at: 1, model: "claude-opus-5", effort: "low" },
   });
 
   const ui = await $.ui.mount({
     plugin: PLUGIN,
     surface: "terminal",
     component: "AgentRow",
-    requestId: dated.id,
-    props: rowOf(dated),
+    requestId: a.id,
+    props: rowOf(a),
   });
-  expect(
-    (
-      await ui.find({ type: "Text", text: /claude-haiku-5-5-20251001/ })
-    )?.text?.trim(),
-  ).toBe("claude-haiku-5-5-20251001 (low) |");
+  expect((await ui.find({ type: "Text", text: /\|/ }))?.text?.trim()).toBe(
+    "Opus 5 (low) |",
+  );
   await ui.unmount();
+});
+
+test("a model id with a date suffix is shown as sent, and not cut", async ($, on) => {
+  let listed: AgentInfo[] = [];
+  on("agent.list", () => ({ value: listed }));
+  on("session.start", (_, e) => ({ cwd: e.cwd }));
+  await $.session.start(SESSION);
+
+  for (const model of [
+    "claude-haiku-5-5-20251001",
+    "claude-sonnet-4-20250514",
+  ]) {
+    const dated = agent({ lastRequest: { at: 1, model, effort: "low" } });
+    listed = [dated];
+    const ui = await $.ui.mount({
+      plugin: PLUGIN,
+      surface: "terminal",
+      component: "AgentRow",
+      requestId: dated.id,
+      props: rowOf(dated),
+    });
+    expect((await ui.find({ type: "Text", text: /\|/ }))?.text?.trim()).toBe(
+      `${model} (low) |`,
+    );
+    await ui.unmount();
+  }
 });
 
 test("one row alone shows a tight pipe: its value field is its own value's width, a finished row does not widen it", async ($, on) => {

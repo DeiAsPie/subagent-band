@@ -68,7 +68,7 @@ The flag `--scope user` names the scope of the install that you remove.
 
 ## How the values are read
 
-- **Model**: the model that answered the subagent's last request. The model id is shown as a display name. For example, `claude-haiku-5-5` is shown as `Haiku 5.5`. An id with a date suffix is shown as it was sent.
+- **Model**: the model that answered the subagent's last request. The model id is shown as a display name. For example, `claude-haiku-5-5` is shown as `Haiku 5.5`, and `claude-opus-5` is shown as `Opus 5`. An id with a date suffix is shown as it was sent.
 - **Effort**: the effort that was sent with that last request. If the request sent no effort, the row shows `none sent`.
 - **pending**: the subagent has not sent a request yet.
 - **unknown**: the model id is empty.
