@@ -114,7 +114,7 @@ Bun reads the exact versions in `bun.lock`. Commit `bun.lock` when the dependenc
 Add a development dependency with an exact version. For example:
 
 ```bash
-bun add --exact --dev @biomejs/biome@2.6.9
+bun add --exact --dev @biomejs/biome@2.6.10
 ```
 
 The flag `--exact` stores the version without a caret (`^`). The flag `--dev` stores the package as a development dependency.
