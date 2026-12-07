@@ -43,6 +43,10 @@ The flag `--scope user` sets the scope of the install to your user account.
 
 ## Update
 
+Auto-update is off for this mod unless you turn it on. To turn it on, run `/plugin` in a session, go to the **Marketplaces** tab, select `subagent-band`, and turn on auto-update.
+
+To update by hand, run this command in a session:
+
 ```
 /plugin marketplace update subagent-band
 ```
