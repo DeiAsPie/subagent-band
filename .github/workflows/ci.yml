@@ -3,6 +3,10 @@ name: CI
 on:
   push:
   pull_request:
+  # Each Monday, so that a new Claude Code stable release is tested without a push.
+  # GitHub turns off the schedule of a public repository after 60 days with no activity.
+  schedule:
+    - cron: "17 4 * * 1"
 
 permissions:
   contents: read
