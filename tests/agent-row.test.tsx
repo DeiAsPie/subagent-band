@@ -396,6 +396,33 @@ test("an empty model id reads unknown, and control characters in a model id or e
   await ui2.unmount();
 });
 
+test("a C1 control character in a model id or effort is dropped, so the row keeps its label", async ($, on) => {
+  on("agent.list", () => ({ value: [a] }));
+  on("session.start", (_, e) => ({ cwd: e.cwd }));
+  await $.session.start(SESSION);
+  const a = agent({
+    lastRequest: {
+      at: 1,
+      // Both ends of the C1 range and the one-byte escape introducer between them.
+      model: "claude-haiku-5-5\x80\x9b\x9f",
+      // Not a ModelEffort on purpose: the row must drop the control character.
+      effort: "high\x9b" as unknown as ModelEffort,
+    },
+  });
+
+  const ui = await $.ui.mount({
+    plugin: PLUGIN,
+    surface: "terminal",
+    component: "AgentRow",
+    requestId: a.id,
+    props: rowOf(a),
+  });
+  expect((await ui.find({ type: "Text", text: /\|/ }))?.text?.trim()).toBe(
+    "Haiku 5.5 (high) |",
+  );
+  await ui.unmount();
+});
+
 test("a model id with no minor number is shown as a display name", async ($, on) => {
   on("agent.list", () => ({ value: [a] }));
   on("session.start", (_, e) => ({ cwd: e.cwd }));

@@ -23,13 +23,14 @@ const SEPARATOR = " | ";
 // A number has at most two digits, so an eight-digit date suffix is never read as a minor number.
 const MODEL_ID = /^claude-([a-z]+)-(\d{1,2})(?:-(\d{1,2}))?$/;
 
-// Control characters, escape bytes included: C0 and DEL. A model or effort from the API must not colour or move the row.
+// Control characters, escape bytes included: C0, DEL and C1. A model or effort from the API must not colour or move
+// the row, and the engine refuses a tree that holds one, so the row would lose its label.
 // A code point is one item here, so a surrogate pair is kept whole and only the control code points go.
 function stripControl(text: string): string {
   return [...text]
     .filter((char) => {
       const code = char.charCodeAt(0);
-      return code >= 0x20 && code !== 0x7f;
+      return code >= 0x20 && (code < 0x7f || code > 0x9f);
     })
     .join("");
 }
