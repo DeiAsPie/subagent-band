@@ -10,14 +10,14 @@
     "includes": [
       "hooks/**",
       "tests/**",
-      "*.json",
-      ".claude-plugin/*.json",
+      "**/*.json",
       "!**/node_modules",
       "!**/.claude",
       "!**/.claude-plugin/types",
       "!**/types",
       "!**/assets",
       "!**/bun.lock",
+      "!docs",
       "!.mcp.json"
     ]
   },
