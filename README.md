@@ -8,6 +8,10 @@ For a subagent that runs on Haiku 5.5 with medium effort, the row starts with:
 Haiku 5.5 (medium) |
 ```
 
+![Agent list showing a subagent row with model and effort, for example Haiku 5.5 (high)](assets/agent-row.png)
+
+The image shows the row of a subagent in the agent list.
+
 ## Requirement
 
 - Claude Code 2.1.326 or newer (first version with AgentRow).
@@ -86,3 +90,17 @@ subagent-band is free software under the GNU Affero General Public License, vers
 ## Security
 
 Mods run with your permissions. They are not sandboxed. A mod can read and change the files that your user account can change. Read the code before you install a mod.
+
+To report a security problem, see [SECURITY.md](SECURITY.md).
+
+## Contributing
+
+To set up the development tools, run this command in the folder of the repository:
+
+```bash
+bun install --frozen-lockfile --ignore-scripts
+```
+
+Run all checks with `mise run check`. Run the lint with `mise run lint`.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the tests and the checks. See [CHANGELOG.md](CHANGELOG.md) for the changes of each version.
