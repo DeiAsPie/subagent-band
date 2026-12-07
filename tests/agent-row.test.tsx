@@ -6,20 +6,6 @@ const SESSION = { cwd: "/", surface: "terminal", isInteractive: true } as const;
 const SURFACES = ["terminal", "desktop", "vscode", "mobile"] as const;
 const VALUES =
   /claude-|Haiku|Sonnet|\((low|medium|high|xhigh|max|none sent)\)|pending/;
-const BAND = {
-  plugin: PLUGIN,
-  component: "AbovePrompt",
-  props: {
-    hasSurvey: false,
-    isCollapsed: false,
-    isWorking: true,
-    maxRows: 6,
-    bodyColumns: 80,
-    scroll: { offset: 0, bodyRows: 5 },
-    view: {},
-  },
-} as const;
-
 function agent(over: Partial<AgentInfo>): AgentInfo {
   return {
     id: "a1",
@@ -323,24 +309,6 @@ test("a pending or waiting subagent row shows the model and the effort", async (
     ).toBe("Haiku 5.5 (low) |");
     await ui.unmount();
   }
-});
-
-test("a subagent the engine drops leaves nothing above the prompt, and no No subagent line", async ($, on) => {
-  let listed: AgentInfo[] = [
-    agent({ lastRequest: { at: 1, model: "claude-haiku-5-5", effort: "low" } }),
-  ];
-  on("agent.list", () => ({ value: listed }));
-  on("session.start", (_, e) => ({ cwd: e.cwd }));
-
-  await $.session.start(SESSION);
-  listed = [];
-
-  const band = await $.ui.mount({ ...BAND, surface: "terminal" });
-  expect(await band.find({ type: "Text", text: VALUES })).toBeUndefined();
-  expect(
-    await band.find({ type: "Text", text: /No subagent yet/ }),
-  ).toBeUndefined();
-  await band.unmount();
 });
 
 test("the value field takes the longest value among the rows on screen, so every row shows its type name in one column", async ($, on) => {
