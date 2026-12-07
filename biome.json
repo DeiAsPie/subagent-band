@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -10,14 +10,14 @@
     "includes": [
       "hooks/**",
       "tests/**",
-      "*.json",
-      ".claude-plugin/*.json",
+      "**/*.json",
       "!**/node_modules",
       "!**/.claude",
       "!**/.claude-plugin/types",
       "!**/types",
       "!**/assets",
       "!**/bun.lock",
+      "!docs",
       "!.mcp.json"
     ]
   },

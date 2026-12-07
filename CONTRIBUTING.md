@@ -6,8 +6,6 @@ Thank you for your interest in subagent-band.
 
 - Claude Code 2.1.326 or newer. Check with `claude --version`.
 - Bun 1.4.5 or newer. Check with `bun --version`. The file `package.json` names the pinned version in the field `packageManager`.
-- mise, to run the tasks. See `mise.toml`.
-- jq, to check the JSON files. Check with `jq --version`.
 
 ## Install the development dependencies
 
@@ -24,10 +22,12 @@ The flag `--frozen-lockfile` makes Bun stop with an error when `bun.lock` does n
 Run every check with one command:
 
 ```bash
-mise run check
+bun run check
 ```
 
-The command runs the tasks `test`, `json`, `validate`, `lint`, and `typecheck`. Run one task at a time with `mise run <task>`, for example `mise run test`. No task needs network access or a Claude login. The task `typecheck` is local only. See the section about the typecheck below.
+The CI workflow runs the same script. The field `scripts` in `package.json` holds the list of checks. Run one check at a time with `bun run <script>`, for example `bun run test`. No check needs network access or a Claude login.
+
+If you use mise, `mise run check` runs the same script.
 
 ## Run the tests
 
@@ -35,21 +35,21 @@ The command runs the tasks `test`, `json`, `validate`, `lint`, and `typecheck`. 
 bun run test
 ```
 
-This runs `claude plugin test .`. The command runs every `*.test.ts` and `*.test.tsx` file under the folder. The command fails with exit code 1 when a test fails, or when hooks are off. Hooks are off with `--safe-mode`, `--bare`, or `disableAllHooks`.
+The tests are every `*.test.ts` and `*.test.tsx` file under the folder. The script fails with exit code 1 when a test fails, or when hooks are off. Hooks are off with `--safe-mode`, `--bare`, or `disableAllHooks`.
 
 Use `bun run test` and not `bun test`. The command `bun test` starts the Bun test runner, which does not run these tests.
 
 ## Lint and format
 
-The project uses Biome for the lint and the format of the JSON files and the TypeScript sources. The configuration is in `biome.json`. Biome does not check the Markdown files.
+The project uses Biome for the lint and the format of the JSON files and the TypeScript sources. The configuration is in `biome.json`. Biome also finds a JSON file that is not valid. Biome does not check the Markdown files.
 
 Check the lint and the format:
 
 ```bash
-mise run lint
+bun run lint
 ```
 
-This runs `bunx biome ci .`, the same command as the CI workflow. The command fails with exit code 1 when Biome finds an error.
+The script fails with exit code 1 when Biome finds an error. It does not change files.
 
 Format the files:
 
@@ -57,29 +57,19 @@ Format the files:
 bun run format
 ```
 
-This runs `biome format --write .`. The flag `--write` changes the files on disk. Without this flag, the command only reports the differences.
+This script changes the files on disk.
 
-## Validate the manifests
-
-Check that each JSON file is valid:
+## Validate the manifest
 
 ```bash
-jq --exit-status . .claude-plugin/marketplace.json .claude-plugin/plugin.json hooks/hooks.json tsconfig.json package.json
+bun run validate
 ```
 
-The flag `--exit-status` makes `jq` exit with a non-zero code when the last output value is false or null. It also exits with a non-zero code when there is no output. An invalid JSON file also makes `jq` exit with a non-zero code.
-
-Validate the marketplace file:
-
-```bash
-claude plugin validate .claude-plugin/marketplace.json
-```
-
-The check warns that no version is set. This is intended: each commit is a new version.
+The script validates the marketplace file. It warns that no version is set. This is intended: each commit is a new version.
 
 ## Typecheck (local only)
 
-The typecheck does not run in CI. It needs the type files of the Claude Code mod API. Claude Code creates these files in `.claude-plugin/types/` and `types/`. Both folders are listed in `.gitignore`.
+The typecheck needs the type files of the Claude Code mod API. Claude Code creates these files in `.claude-plugin/types/` and `types/`. Both folders are listed in `.gitignore`. CI does not have these files, so the typecheck does not run in CI.
 
 To create the type files, start Claude Code with this mod in an interactive session:
 
@@ -90,12 +80,12 @@ claude --plugin-dir .
 Then run the typecheck:
 
 ```bash
-mise run typecheck
+bun run typecheck
 ```
 
-The task skips with a message when the folder `.claude-plugin/types/` does not exist.
+The script skips with a message when the folder `.claude-plugin/types/` does not exist.
 
-The typecheck needs TypeScript 5.4 or newer. The project pins TypeScript 5.9.3 in `package.json`.
+The typecheck needs TypeScript 5.4 or newer. The file `package.json` pins the version.
 
 ## Test the mod live
 
@@ -114,7 +104,7 @@ Bun reads the exact versions in `bun.lock`. Commit `bun.lock` when the dependenc
 Add a development dependency with an exact version. For example:
 
 ```bash
-bun add --exact --dev @biomejs/biome@2.6.9
+bun add --exact --dev @biomejs/biome@2.6.10
 ```
 
 The flag `--exact` stores the version without a caret (`^`). The flag `--dev` stores the package as a development dependency.
@@ -123,4 +113,4 @@ The flag `--exact` stores the version without a caret (`^`). The flag `--dev` st
 
 - Use Conventional Commit messages, for example `feat: add row for teammates`.
 - Do not commit the folders that `.gitignore` lists: `node_modules/`, `types/`, `.claude-plugin/types/`, `.claude/`.
-- Run `mise run check` before you open a pull request.
+- Run `bun run check` before you open a pull request.

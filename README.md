@@ -101,6 +101,6 @@ To set up the development tools, run this command in the folder of the repositor
 bun install --frozen-lockfile --ignore-scripts
 ```
 
-Run all checks with `mise run check`. Run the lint with `mise run lint`.
+Run all checks with `bun run check`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the tests and the checks. See [CHANGELOG.md](CHANGELOG.md) for the changes of each version.

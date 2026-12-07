@@ -35,14 +35,5 @@ jobs:
       - name: Install the development dependencies
         run: bun install --frozen-lockfile --ignore-scripts
 
-      - name: Check that each JSON file is valid
-        run: jq --exit-status . .claude-plugin/marketplace.json .claude-plugin/plugin.json hooks/hooks.json tsconfig.json package.json
-
-      - name: Validate the marketplace file
-        run: claude plugin validate .claude-plugin/marketplace.json
-
-      - name: Lint and check the format
-        run: bunx biome ci .
-
-      - name: Run the tests
-        run: bun run test
+      - name: Run all checks
+        run: bun run check
