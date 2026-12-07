@@ -1,6 +1,6 @@
 # subagent-band
 
-subagent-band is a Claude Code mod. It shows the model and the effort of each running subagent. The values appear on the subagent's row in the agent list, under the status line. The row shows in the terminal and in the VS Code Focus view. Desktop and mobile are not tested.
+subagent-band is a Claude Code mod. It shows the model and the effort of each running subagent. The values appear on the subagent's row in the agent list, under the status line. The Claude Code mod docs show the agent row in the terminal and in the VS Code Focus view. Desktop and mobile are not tested.
 
 For a subagent that runs on Haiku 5.5 with medium effort, the row starts with:
 
@@ -68,7 +68,7 @@ The flag `--scope user` names the scope of the install that you remove.
 
 ## How the values are read
 
-- **Model**: the model that answered the subagent's last request. The model id is shown as a display name. For example, `claude-haiku-5-5` is shown as `Haiku 5.5`, and `claude-opus-5` is shown as `Opus 5`. An id with a date suffix is shown as it was sent.
+- **Model**: the model that answered the subagent's last request. The model id is shown as a display name. For example, `claude-haiku-5-5` is shown as `Haiku 5.5`, and `claude-opus-5` is shown as `Opus 5`. Any other id, such as one with a date suffix, is shown as it was sent.
 - **Effort**: the effort that was sent with that last request. If the request sent no effort, the row shows `none sent`.
 - **pending**: the subagent has not sent a request yet.
 - **unknown**: the model id is empty.
@@ -81,7 +81,7 @@ The flag `--scope user` names the scope of the install that you remove.
 - Below 100 columns, the row hides the effort and shows only the model. The limit of 100 columns is an assumption. It was not measured on a screen.
 - A long model id moves the type name of the row to the right. The value is not cut.
 - A row disappears when its subagent ends.
-- Desktop and mobile are not tested. The test file lists four surfaces (terminal, desktop, VS Code and mobile), but a test does not use a screen. Live display was not tested.
+- Live display was not tested on any app, desktop and mobile included. The test file lists four surfaces (terminal, desktop, VS Code and mobile), but a test does not use a screen.
 
 ## License
 
