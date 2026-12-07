@@ -50,7 +50,7 @@ The flag `--scope user` sets the scope of the install to your user account.
 Or run this command in a shell:
 
 ```bash
-claude plugin marketplace update subagent-band
+claude plugin update subagent-band@subagent-band
 ```
 
 Restart Claude Code to apply the update.
@@ -103,4 +103,4 @@ bun install --frozen-lockfile --ignore-scripts
 
 Run all checks with `bun run check`.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the tests and the checks. See [CHANGELOG.md](CHANGELOG.md) for the changes of each version.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the tests and the checks.
