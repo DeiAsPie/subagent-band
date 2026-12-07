@@ -39,7 +39,7 @@ jobs:
         run: jq --exit-status . .claude-plugin/marketplace.json .claude-plugin/plugin.json hooks/hooks.json tsconfig.json package.json
 
       - name: Validate the marketplace file
-        run: claude plugin validate --strict .claude-plugin/marketplace.json
+        run: claude plugin validate .claude-plugin/marketplace.json
 
       - name: Lint and check the format
         run: bunx biome ci .

@@ -72,10 +72,10 @@ The flag `--exit-status` makes `jq` exit with a non-zero code when the last outp
 Validate the marketplace file:
 
 ```bash
-claude plugin validate --strict .claude-plugin/marketplace.json
+claude plugin validate .claude-plugin/marketplace.json
 ```
 
-The flag `--strict` treats warnings as errors.
+The check warns that no version is set. This is intended: each commit is a new version.
 
 ## Typecheck (local only)
 
