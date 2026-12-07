@@ -1,6 +1,5 @@
 {
   "name": "subagent-band",
-  "version": "0.1.0",
   "description": "Model and effort on each running subagent's row in the agent list under the status line.",
   "author": {
     "name": "DeiAsPie"
