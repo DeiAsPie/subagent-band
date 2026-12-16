@@ -15,7 +15,7 @@ The image shows the row of a subagent in the agent list.
 ## Requirement
 
 - Claude Code 2.1.326 or newer (first version with AgentRow).
-- Tested with Claude Code 2.1.334. Live display was not tested. See the known limits below.
+- Tested with Claude Code 2.1.347. The author checked the live display on a screen. See the known limits below.
 
 Check your version:
 
@@ -85,7 +85,7 @@ The flag `--scope user` names the scope of the install that you remove.
 - Below 100 columns, the row hides the effort and shows only the model. The limit of 100 columns is an assumption. It was not measured on a screen.
 - A long model id moves the type name of the row to the right. The value is not cut.
 - A row disappears when its subagent ends.
-- Live display was not tested on any app, desktop and mobile included. The test file lists four surfaces (terminal, desktop, VS Code and mobile), but a test does not use a screen.
+- The author checked the live display on a screen. Desktop and mobile were not tested. The test file lists four surfaces (terminal, desktop, VS Code and mobile), but a test does not use a screen.
 
 ## License
 
