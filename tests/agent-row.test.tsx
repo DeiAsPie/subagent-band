@@ -1,5 +1,5 @@
 import type { AgentInfo, ModelEffort } from "claude-code";
-import { expect, test } from "claude-code/testing";
+import { expect, type TestBody, test } from "claude-code/testing";
 
 const PLUGIN = "subagent-band";
 const SESSION = { cwd: "/", surface: "terminal", isInteractive: true } as const;
@@ -567,7 +567,7 @@ test("two rows on one screen align: the value field takes the longer value's wid
 
 // The text the mod adds to a row, without the padding; undefined when the row has none.
 async function labelText(
-  $: Parameters<Parameters<typeof test>[1]>[0],
+  $: Parameters<TestBody>[0],
   a: AgentInfo,
   columns = 120,
 ): Promise<string | undefined> {
