@@ -43,6 +43,18 @@ The flag `--scope user` sets the scope of the install to your user account.
 
 ## Update
 
+At this time, an update can fail with the message `GitHub didn't say whether this is still the same repository`. The cause is a [known bug in Claude Code](https://github.com/anthropics/claude-code/issues/117873) with repositories that use SHA-256 commit ids, as this one does. Auto-update can fail for the same reason. Until the bug is fixed, remove the mod and install it again to get a new version. Run these commands in a shell:
+
+```bash
+claude plugin marketplace remove subagent-band
+claude plugin marketplace add DeiAsPie/subagent-band --scope user
+claude plugin install subagent-band@subagent-band --scope user
+```
+
+The first command also uninstalls the mod. Restart Claude Code after the last command.
+
+When the bug is fixed, use the steps below.
+
 Auto-update is off for this mod unless you turn it on. To turn it on, run `/plugin` in a session, go to the **Marketplaces** tab, select `subagent-band`, and turn on auto-update.
 
 To update by hand, run this command in a session:
