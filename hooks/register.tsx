@@ -16,6 +16,9 @@ const RUNNING = new Set<string>(["pending", "running", "waiting"]);
 // Drawn after the value. The whole added text is dim, as the status line's model is.
 const SEPARATOR = " | ";
 
+// Drawn after the effort when the last request did not carry the effort level set for the subagent.
+const DIFFERS = "*";
+
 // The value field is as wide as the longest value among the rows on screen now (see valueWidth), so one row
 // alone gets a tight pipe and several rows line their type names up. A longer value is not cut: its type name moves right.
 
@@ -50,7 +53,8 @@ function displayName(model: string): string {
 }
 
 // The text a row shows in the value field, before padding: the model that answered the last request, as a
-// display name, then on a wide row the effort it carried in parentheses. Never the values a subagent was set to run on.
+// display name, then on a wide row the effort it carried in parentheses. Never the values a subagent was set to
+// run on: an effort level set for it only decides the marker.
 function valueText(agent: AgentInfo, narrow: boolean): string {
   const request = agent.lastRequest;
 
@@ -68,7 +72,10 @@ function valueText(agent: AgentInfo, narrow: boolean): string {
     request.effort === undefined
       ? "none sent"
       : stripControl(String(request.effort));
-  return `${model} (${effort})`;
+  // An effort set as a number is not compared: a request can leave it out, as a run on 2.1.355 showed.
+  const differs =
+    typeof agent.effort === "string" && agent.effort !== request.effort;
+  return `${model} (${effort}${differs ? DIFFERS : ""})`;
 }
 
 // Only a running subagent with a row shows a value, so only its value counts toward the width.

@@ -564,3 +564,111 @@ test("two rows on one screen align: the value field takes the longer value's wid
   ).toBe("Sonnet 5.5 (none sent) |");
   await ui2.unmount();
 });
+
+// The text the mod adds to a row, without the padding; undefined when the row has none.
+async function labelText(
+  $: Parameters<Parameters<typeof test>[1]>[0],
+  a: AgentInfo,
+  columns = 120,
+): Promise<string | undefined> {
+  const ui = await $.ui.mount({
+    plugin: PLUGIN,
+    surface: "terminal",
+    component: "AgentRow",
+    requestId: a.id,
+    props: rowOf(a, columns),
+  });
+  const text = (await ui.find({ type: "Text", text: /\|/ }))?.text?.trim();
+  await ui.unmount();
+  return text;
+}
+
+test("an effort other than the one set for the subagent gets a marker; the same effort, or none set, gets no marker", async ($, on) => {
+  let listed: AgentInfo[] = [];
+  on("agent.list", () => ({ value: listed }));
+  on("session.start", (_, e) => ({ cwd: e.cwd }));
+  await $.session.start(SESSION);
+  const lastRequest = {
+    at: 1,
+    model: "claude-opus-4-6",
+    effort: "high",
+  } as const;
+
+  const capped = agent({ effort: "xhigh", lastRequest });
+  listed = [capped];
+  expect(await labelText($, capped)).toBe("Opus 4.6 (high*) |");
+
+  const same = agent({ effort: "high", lastRequest });
+  listed = [same];
+  expect(await labelText($, same)).toBe("Opus 4.6 (high) |");
+
+  const inherits = agent({ lastRequest });
+  listed = [inherits];
+  expect(await labelText($, inherits)).toBe("Opus 4.6 (high) |");
+});
+
+test("a set effort that the last request did not send gets a marker; with none set, none sent has no marker", async ($, on) => {
+  let listed: AgentInfo[] = [];
+  on("agent.list", () => ({ value: listed }));
+  on("session.start", (_, e) => ({ cwd: e.cwd }));
+  await $.session.start(SESSION);
+  const lastRequest = { at: 1, model: "claude-haiku-4-5" };
+
+  const dropped = agent({ effort: "high", lastRequest });
+  listed = [dropped];
+  expect(await labelText($, dropped)).toBe("Haiku 4.5 (none sent*) |");
+
+  const inherits = agent({ lastRequest });
+  listed = [inherits];
+  expect(await labelText($, inherits)).toBe("Haiku 4.5 (none sent) |");
+});
+
+test("an effort set as a number gets no marker, whatever the last request carried", async ($, on) => {
+  let listed: AgentInfo[] = [];
+  on("agent.list", () => ({ value: listed }));
+  on("session.start", (_, e) => ({ cwd: e.cwd }));
+  await $.session.start(SESSION);
+
+  const notSent = agent({
+    effort: 40,
+    lastRequest: { at: 1, model: "claude-opus-5-5" },
+  });
+  listed = [notSent];
+  expect(await labelText($, notSent)).toBe("Opus 5.5 (none sent) |");
+
+  const level = agent({
+    effort: 40,
+    lastRequest: { at: 1, model: "claude-opus-5-5", effort: "low" },
+  });
+  listed = [level];
+  expect(await labelText($, level)).toBe("Opus 5.5 (low) |");
+});
+
+test("only a running subagent's wide row with a request can have the marker", async ($, on) => {
+  let listed: AgentInfo[] = [];
+  on("agent.list", () => ({ value: listed }));
+  on("session.start", (_, e) => ({ cwd: e.cwd }));
+  await $.session.start(SESSION);
+  const marked = agent({
+    effort: "xhigh",
+    lastRequest: { at: 1, model: "claude-opus-4-6", effort: "high" },
+  });
+
+  listed = [marked];
+  expect(await labelText($, marked, 100)).toBe("Opus 4.6 (high*) |");
+  expect(await labelText($, marked, 99)).toBe("Opus 4.6 |");
+
+  const pending = agent({ effort: "xhigh" });
+  listed = [pending];
+  expect(await labelText($, pending)).toBe("pending |");
+
+  for (const status of ["completed", "failed", "killed"] as const) {
+    const ended = { ...marked, status, taskStatus: status };
+    listed = [ended];
+    expect(await labelText($, ended)).toBeUndefined();
+  }
+
+  const mate = { ...marked, kind: "in_process_teammate" } as const;
+  listed = [mate];
+  expect(await labelText($, mate)).toBeUndefined();
+});
