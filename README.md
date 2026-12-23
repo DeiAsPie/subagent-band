@@ -74,15 +74,16 @@ The flag `--scope user` names the scope of the install that you remove.
 
 - **Model**: the model that answered the subagent's last request. The model id is shown as a display name. For example, `claude-haiku-5-5` is shown as `Haiku 5.5`, and `claude-opus-5` is shown as `Opus 5`. Any other id, such as one with a date suffix, is shown as it was sent.
 - **Effort**: the effort that was sent with that last request. If the request sent no effort, the row shows `none sent`.
+- **`*` after the effort**: the last request did not carry the effort level that was set for this subagent. For example, `Opus 4.6 (high*)` for a subagent that was set to `xhigh`. A subagent with no effort of its own, or with an effort set as a number, gets no `*`.
 - **pending**: the subagent has not sent a request yet.
 - **unknown**: the model id is empty.
-- The mod does not show the values that a subagent was set to use. It shows only the values of the requests that the subagent sent.
+- The mod does not show the values that a subagent was set to use. It shows the values of the requests that the subagent sent, and a `*` when the effort differs from the level that was set.
 - A finished, failed or killed subagent shows no values. A teammate row shows no values.
 
 ## Known limits
 
 - A new row can show `pending` for a few seconds. The values refresh about every 5 seconds.
-- Below 100 columns, the row hides the effort and shows only the model. The limit of 100 columns is an assumption. It was not measured on a screen.
+- Below 100 columns, the row hides the effort and its `*`, and shows only the model. The limit of 100 columns is an assumption. It was not measured on a screen.
 - A long model id moves the type name of the row to the right. The value is not cut.
 - A row disappears when its subagent ends.
 - The author checked the live display on a screen. Desktop and mobile were not tested. The test file lists four surfaces (terminal, desktop, VS Code and mobile), but a test does not use a screen.
